@@ -662,6 +662,23 @@ def attach_wind_and_solar(
                     f"({100 * gap_total / max(target_total, 1):.1f}% of total)."
                 )
 
+            # Cap p_nom_max using estimate_renewable_capacities.p_nom_max multiplier
+            p_nom_max_mult = estimate_cfg.get("p_nom_max")
+            if p_nom_max_mult and not targets.empty:
+                buses_country = n.buses.loc[ds.indexes["bus"], "country"]
+                cap_by_country = targets * p_nom_max_mult
+                cap_per_bus = pd.Series(0.0, index=ds.indexes["bus"])
+                for country, cap in cap_by_country.items():
+                    buses_c = buses_country[buses_country == country].index
+                    if len(buses_c) > 0:
+                        cap_per_bus.loc[buses_c] = cap / len(buses_c)
+
+                p_nom_max = p_nom_max.clip(upper=cap_per_bus)
+                logger.info(
+                    f"{carrier}: p_nom_max capped at {p_nom_max_mult}x IRENA = "
+                    f"{p_nom_max.sum()/1e3:.2f} GW total"
+                )
+
             # Add generators
             suffix = " " + carrier
 

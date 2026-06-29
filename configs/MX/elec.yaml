@@ -1,0 +1,79 @@
+# PyPSA-Earth configuration for Mexico (MX) — Electricity only
+# Full year, 3H resolution, least-cost optimization
+#
+# Usage: copy this file to the project root as config.yaml
+#   cp configs/MX/elec.yaml config.yaml
+
+countries: ["MX"]
+
+enable:
+  retrieve_databundle: false
+  retrieve_databundle_sector: false
+  retrieve_cost_data: false
+  retrieve_cutout: false
+  download_osm_data: false
+  build_natura_raster: false
+  build_cutout: false
+  progress_bar: false
+
+run:
+  name: ""
+  shared_cutouts: true
+
+scenario:
+  simpl: [""]
+  ll: ["copt"]
+  clusters: [50]
+  opts: [3h,Co2L-3h, Co2L0.8-3h,Co2L0.5-3h]
+  planning_horizons:
+  - 2030
+
+snapshots:
+  start: "2013-01-01"
+  end: "2014-01-01"
+  inclusive: "left"
+
+electricity:
+  co2limit: 143e+6
+  co2base: 160e+6
+  automatic_emission: false
+  extendable_carriers:
+    Generator: [solar, onwind, offwind-ac, offwind-dc, OCGT]
+    StorageUnit: []
+    Store: [battery, H2]
+    Link: []
+  estimate_renewable_capacities:
+    stats: "irena"
+    year: 2023
+    p_nom_min: 1
+    #p_nom_max: 2
+    technology_mapping:
+      Offshore: [offwind-ac, offwind-dc]
+      Onshore: [onwind]
+      PV: [solar]
+
+renewable:
+  hydro:
+    hydrobasins_level: 4
+    hydro_max_hours: "energy_capacity_totals_by_country"
+
+conventional:
+  coal:
+    p_max_pu: 0.71
+  CCGT:
+    p_max_pu: 0.84
+  OCGT:
+    p_max_pu: 0.78
+  oil:
+    p_max_pu: 0.64
+  geothermal:
+    p_max_pu: 0.76
+
+solving:
+  solver:
+    name: gurobi
+    options: gurobi-default
+
+  solver_options:
+    gurobi-default:
+      TimeLimit: 5400
